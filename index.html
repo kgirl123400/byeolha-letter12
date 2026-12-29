@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="ko" class="bh-booting">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>어느 새벽, 부모님께 도착한 편지 ✉️</title>
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="어느 새벽, 부모님께 도착한 편지 ✉️">
+    <meta property="og:description" content="잠든 아이의 얼굴을 보며 진심을 담아 띄운 영상편지가 도착했습니다. 소리를 켜고 봉투를 열어보세요.">
+    <meta property="og:image" content="https://bh-master.github.io/byeolha-xmas/thumb.jpg">
+
+    <script>
+        (function () {
+            "use strict";
+            var SIGN_SALT = "BYEOLHA_DAWN_2027";
+            var DOMAIN_LOCK_ON = true;
+            var ALLOWED_HOSTS = ["bh-master.github.io","localhost","127.0.0.1"];
+            var ALLOWED_VOICES = ["male","female","bgm"];
+            var DEFAULT_VOICE = "male";
+
+            function isHostAllowed() {
+                if (!DOMAIN_LOCK_ON) return true;
+                var h = (window.location.hostname || "").toLowerCase();
+                if (!h) return true;
+                for (var i = 0; i < ALLOWED_HOSTS.length; i++) {
+                    if (h === ALLOWED_HOSTS[i] || h.endsWith("." + ALLOWED_HOSTS[i])) return true;
+                }
+                return false;
+            }
+
+            function normalizeCode(raw) {
+                var s = String(raw || "").trim().toUpperCase().replace(/\s+/g, "");
+                if (!s) return "";
+                var m = /^BH-?(\d+)$/.exec(s);
+                return m ? ("BH-" + m[1]) : s;
+            }
+
+            function computeSig(code, dojang) {
+                var payload = normalizeCode(code) + "|" + String(dojang || "").trim() + "|" + SIGN_SALT;
+                var h1 = 0x811c9dc5, h2 = 5381;
+                for (var i = 0; i < payload.length; i++) {
+                    var ch = payload.charCodeAt(i);
+                    h1 ^= ch; h1 = Math.imul(h1, 0x01000193) >>> 0;
+                    h2 = (Math.imul(h2, 33) ^ ch) >>> 0;
+                }
+                var hex = ((h1 ^ ((h2 << 13) | (h2 >>> 19))) >>> 0).toString(16);
+                while (hex.length < 8) hex = "0" + hex;
+                return hex.slice(-8).toLowerCase();
+            }
+
+            function safeDecode(v) {
+                if (!v) return "";
+                try { return decodeURIComponent(String(v).replace(/\+/g, " ")).replace(/\s+/g, " ").trim(); }
+                catch (e) { return String(v).replace(/\+/g, " ").replace(/\s+/g, " ").trim(); }
+            }
+
+            function sanitizeUrl(u) {
+                var s = String(u || "").trim();
+                if (!s) return "";
+                if (/^https?:\/\//i.test(s)) return s;
+                if (/^[a-z0-9.-]+\.[a-z]{2,}(\/.*)?$/i.test(s)) return "https://" + s;
+                return "";
+            }
+
+            var searchStr = window.location.search || '';
+            var p = null;
+            try { p = new URLSearchParams(searchStr); } catch (e) {}
+            function gp(k) { return p && p.get(k) !== null ? String(p.get(k)).trim() : ""; }
+
+            var rawCode = normalizeCode(safeDecode(gp("c")));
+            var rawDojang = safeDecode(gp("d"));
+            var rawVoice = safeDecode(gp("v")).toLowerCase();
+            if (ALLOWED_VOICES.indexOf(rawVoice) === -1) rawVoice = DEFAULT_VOICE;
+            var rawBand = sanitizeUrl(safeDecode(gp("b")));
+            var rawSig = safeDecode(gp("sig")).toLowerCase();
+
+            var mode = "director";
+            if (!isHostAllowed()) {
+                mode = "domain_blocked";
+            } else if (rawCode || rawDojang || rawSig) {
+                if (rawCode && rawDojang && (rawSig === "__sim_valid__" || (rawSig && rawSig === computeSig(rawCode, rawDojang)))) {
+                    mode = "parent";
+                } else {
+                    mode = "tampered";
+                }
+            }
+
+            window.__BH_APP__ = {
+                mode: mode,
+                isPreviewFromDirector: false,
+                code: mode === "parent" ? rawCode : "",
+                dojang: mode === "parent" ? rawDojang : "",
+                voice: rawVoice,
+                allowedVoices: ALLOWED_VOICES,
+                bandUrl: mode === "parent" ? rawBand : "",
+                audioSrc: {
+                    male: "./voice_male.mp3",
+                    female: "./voice_female.mp3"
+                },
+                normalizeCode: normalizeCode,
+                computeSig: computeSig,
+                sanitizeUrl: sanitizeUrl
+            };
+        })();
+    </script>
+
+    <style>
+        html.bh-booting body { visibility: hidden !important; opacity: 0 !important; }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        html, body {
+            margin: 0; padding: 0; width: 100%; min-height: 100dvh; overflow-x: hidden;
+            background: #07090f; color: #f7f3eb;
+            font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+        }
+        body {
+            background: radial-gradient(circle at 50% 18%, #1a1f2e 0%, #0d111c 58%, #07090f 100%);
+            display: flex; flex-direction: column; align-items: center;
+        }
+        .serif-kr { font-family: "AppleMyungjo", "NanumMyeongjo", "Batang", "바탕", "Georgia", serif; }
+        .hidden { display: none !important; }
+        #dawnCanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+        .layer { position: relative; z-index: 15; width: 100%; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; }
+
+        /* 1. DIRECTOR CLEAN 3-STEP PORTAL */
+        .dir-wrap { width: 100%; max-width: 460px; padding: 26px 16px 76px; margin: auto; display: flex; flex-direction: column; gap: 14px; }
+        .dir-card {
+            border-radius: 24px; background: rgba(15, 20, 32, 0.94); backdrop-filter: blur(14px);
+            border: 1.5px solid rgba(212, 175, 122, 0.36); padding: 22px 18px;
+            box-shadow: 0 22px 54px rgba(0, 0, 0, 0.65);
+        }
+        .pill-tag { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 9999px; font-size: 11px; font-weight: 800; }
+        .inp-box {
+            width: 100%; padding: 13px 14px; border-radius: 13px; background: #090d16;
+            border: 1.5px solid #2b3548; color: #fff; font-size: 14px; font-weight: 700; outline: none;
+        }
+        .inp-box:focus { border-color: #d4af7a; }
+        .btn-gold {
+            width: 100%; padding: 14px 16px; border-radius: 14px; border: 0;
+            background: linear-gradient(90deg, #c99a5b 0%, #f1d8aa 50%, #c99a5b 100%);
+            color: #11141d; font-size: 14.5px; font-weight: 900; cursor: pointer;
+            box-shadow: 0 10px 26px rgba(201, 154, 91, 0.3); transition: transform 0.14s ease;
+        }
+        .btn-gold:active { transform: scale(0.97); }
+        .btn-sub {
+            width: 100%; padding: 12px 14px; border-radius: 13px; border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(15, 20, 32, 0.85); color: #e2e8f0; font-size: 13px; font-weight: 800; cursor: pointer;
+        }
+        .v-grid { display: flex; flex-wrap: wrap; gap: 7px; }
+        .v-chip {
+            flex: 1; min-width: 96px; padding: 10px 8px; border-radius: 11px; border: 1px solid #2b3548; background: #0c111d;
+            color: #cbd5e1; font-size: 12px; font-weight: 700; cursor: pointer; text-align: center;
+        }
+        .v-chip.on { border: 1.8px solid #d4af7a; background: rgba(212, 175, 122, 0.22); color: #f7e4c3; font-weight: 900; }
+
+        /* 2. PARENT CINEMA FILM CONTAINER (20-YEAR DIRECTOR PRODUCTION VALUE) */
+        .cinema-box {
+            position: relative; width: 100%; max-width: 452px; min-height: 100dvh; margin: 0 auto;
+            display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
+            transition: background 2.8s ease; user-select: none; -webkit-user-select: none;
+        }
+        @media (min-width: 560px) {
+            .cinema-box {
+                min-height: min(850px, 94dvh); height: min(850px, 94dvh); margin: 2.5dvh auto;
+                border-radius: 28px; border: 1px solid rgba(212, 175, 122, 0.3);
+                box-shadow: 0 28px 80px rgba(0, 0, 0, 0.9);
+            }
+        }
+        .mood-arrive  { background: linear-gradient(180deg, #090d18 0%, #161b2c 52%, #2a2024 100%); }
+        .mood-dawn1   { background: linear-gradient(180deg, #0d1220 0%, #1e1f30 50%, #382722 100%); }
+        .mood-dawn2   { background: linear-gradient(180deg, #10182b 0%, #24263b 48%, #473226 100%); }
+        .mood-morning { background: linear-gradient(180deg, #182338 0%, #3b3138 48%, #6c4930 100%); }
+        .mood-sunrise { background: linear-gradient(180deg, #1f2438 0%, #5c3f35 45%, #9c683b 100%); }
+
+        /* Film Vignette, Anamorphic Lens Flare & Cinema Letterbox Bars */
+        .cinema-vignette {
+            position: absolute; inset: 0; pointer-events: none; z-index: 4;
+            background: radial-gradient(ellipse at 50% 45%, transparent 45%, rgba(4, 6, 12, 0.72) 100%);
+        }
+        @keyframes flareBreath {
+            0%, 100% { opacity: 0.45; transform: scale(1) translate(0, 0); }
+            50% { opacity: 0.82; transform: scale(1.14) translate(-12px, 8px); }
+        }
+        .lens-flare {
+            position: absolute; top: -12%; right: -14%; width: 340px; height: 340px; border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 224, 166, 0.24) 0%, rgba(235, 176, 108, 0.08) 42%, transparent 70%);
+            pointer-events: none; z-index: 2; animation: flareBreath 7.5s ease-in-out infinite;
+        }
+        .anamorphic-streak {
+            position: absolute; top: 26%; left: -10%; width: 120%; height: 2px;
+            background: linear-gradient(90deg, transparent 0%, rgba(255, 232, 185, 0.22) 35%, rgba(255, 248, 225, 0.45) 50%, rgba(255, 232, 185, 0.22) 65%, transparent 100%);
+            filter: blur(2px); pointer-events: none; z-index: 3; opacity: 0.55;
+        }
+        .letterbox-bar {
+            position: absolute; left: 0; right: 0; height: 22px; background: #040508;
+            z-index: 9; pointer-events: none; transition: height 1.2s ease, opacity 1s ease; opacity: 0;
+        }
+        .letterbox-bar.top { top: 0; }
+        .letterbox-bar.bot { bottom: 0; }
+        .cinema-box.playing .letterbox-bar { opacity: 0.85; height: 14px; }
+
+        /* Scene Illustration Stage (Ken Burns Slow Cinema Motion) */
+        @keyframes kenBurnsSlow {
+            0%   { transform: scale(1.0) translateY(0px); }
+            50%  { transform: scale(1.08) translateY(-6px); }
+            100% { transform: scale(1.0) translateY(0px); }
+        }
+        .scene-art-stage {
+            position: relative; width: 100%; height: 158px; margin: 4px 0 8px;
+            display: flex; align-items: center; justify-content: center;
+            overflow: hidden; border-radius: 18px;
+            border: 1px solid rgba(241, 216, 170, 0.2);
+            background: radial-gradient(circle at 50% 50%, rgba(255, 226, 174, 0.08) 0%, rgba(8, 11, 20, 0.45) 100%);
+            box-shadow: inset 0 0 28px rgba(0,0,0,0.55), 0 10px 26px rgba(0,0,0,0.35);
+            transition: opacity 0.8s ease;
+        }
+        .scene-art-stage.fade { opacity: 0.15; }
+        .scene-art-inner {
+            width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+            animation: kenBurnsSlow 14s ease-in-out infinite;
+        }
+        .scene-art-inner svg { width: 100%; height: 100%; display: block; }
+
+        .back-dir-btn {
+            position: fixed; top: max(12px, env(safe-area-inset-top, 10px)); left: 14px; z-index: 75;
+            padding: 8px 13px; border-radius: 9999px; background: rgba(15, 19, 30, 0.94);
+            border: 1px solid #d4af7a; color: #f6e3c2; font-size: 11.5px; font-weight: 800; cursor: pointer;
+        }
+
+        /* Flying Envelope Animation */
+        .arrive-stage {
+            position: relative; z-index: 10; flex: 1; width: 100%; padding: 44px 22px 58px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+        }
+        @keyframes flyIn {
+            0% { opacity: 0; transform: translate(150px, -200px) rotate(22deg) scale(0.45); }
+            50% { opacity: 1; transform: translate(-12px, 14px) rotate(-4deg) scale(1.03); }
+            100% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+        }
+        @keyframes floatEnv { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+        .env-wrap {
+            position: relative; width: 272px; height: 192px; margin: 18px 0 24px; cursor: pointer;
+            perspective: 1000px; animation: flyIn 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .env-float { position: relative; width: 100%; height: 100%; animation: floatEnv 3.5s ease-in-out 1.5s infinite; }
+        .linen-env {
+            position: relative; width: 100%; height: 100%; border-radius: 12px;
+            background: linear-gradient(155deg, #fbf7ef 0%, #efe5d3 100%);
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.65), 0 0 36px rgba(241, 216, 170, 0.25);
+            border: 1px solid rgba(196, 165, 118, 0.7);
+        }
+        .env-sheet {
+            position: absolute; left: 14px; right: 14px; top: 16px; height: 154px; border-radius: 8px;
+            background: linear-gradient(180deg, #fffdf9 0%, #f7efe0 100%); border: 1px solid rgba(180, 145, 95, 0.35);
+            padding: 18px 14px; text-align: center; color: #362e27; z-index: 2;
+            transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .env-pocket { position: absolute; inset: 0; z-index: 4; pointer-events: none; border-radius: 12px; overflow: hidden; }
+        .env-flap {
+            position: absolute; top: 0; left: 0; width: 100%; height: 104px; transform-origin: top center;
+            transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1); z-index: 6; pointer-events: none;
+        }
+        .env-seal {
+            position: absolute; left: 50%; top: 94px; transform: translate(-50%, -50%); z-index: 7;
+            width: 44px; height: 44px; border-radius: 9999px;
+            background: radial-gradient(circle at 35% 30%, #f3dfb8 0%, #b88b4a 65%, #7c5928 100%);
+            border: 1.5px solid #fff3d6; display: flex; align-items: center; justify-content: center;
+            color: #fffdf7; font-size: 13px; font-weight: 900; transition: opacity 0.35s ease, transform 0.35s ease;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+        }
+        .env-wrap.opening .env-flap { transform: rotateX(180deg); z-index: 1; }
+        .env-wrap.opening .env-seal { opacity: 0; transform: translate(-50%, -50%) scale(0.7); }
+        .env-wrap.opening .env-sheet { transform: translateY(-92px) scale(1.03); z-index: 5; }
+
+        /* Continuous Cinema Player */
+        .player-stage {
+            position: relative; z-index: 10; flex: 1; width: 100%; display: flex; flex-direction: column;
+            justify-content: space-between;
+            padding: max(22px, env(safe-area-inset-top, 20px)) 18px max(48px, env(safe-area-inset-bottom, 42px));
+        }
+        .hud-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+        .hud-btn {
+            padding: 6px 11px; border-radius: 9999px; background: rgba(10, 13, 22, 0.78);
+            border: 1px solid rgba(212, 175, 122, 0.42); color: #f6e4c6; font-size: 11px; font-weight: 800; cursor: pointer;
+            display: inline-flex; align-items: center; gap: 5px; backdrop-filter: blur(6px);
+        }
+        .story-area { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px 2px; overflow-y: auto; }
+        .sub-box {
+            width: 100%; min-height: 170px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            text-align: center; transition: opacity 0.65s ease, transform 0.65s ease, filter 0.65s ease;
+        }
+        .sub-box.fade { opacity: 0; transform: translateY(10px); filter: blur(3px); }
+        .sub-prev { font-size: 11.5px; color: rgba(247, 243, 235, 0.36); margin: 0 0 12px; min-height: 16px; word-break: keep-all; }
+        .sub-main {
+            margin: 0; font-size: clamp(15.5px, 4.2vw, 18.5px); line-height: 1.86; font-weight: 600;
+            color: #fffdf8; white-space: pre-line; word-break: keep-all;
+            text-shadow: 0 2px 18px rgba(0,0,0,0.9), 0 0 24px rgba(241,216,170,0.18); max-width: 375px;
+        }
+        .sub-main.climax {
+            font-size: clamp(17px, 4.6vw, 20.5px); color: #fdecc8; font-weight: 700;
+            text-shadow: 0 2px 22px rgba(0,0,0,0.95), 0 0 28px rgba(245,196,105,0.42);
+        }
+        .end-card {
+            width: 100%; margin-top: 14px; padding: 18px 16px; border-radius: 20px;
+            background: linear-gradient(180deg, rgba(251,247,239,0.97) 0%, rgba(241,231,213,0.97) 100%);
+            color: #241f1c; border: 1.5px solid #c99a5b; box-shadow: 0 18px 42px rgba(0,0,0,0.6); text-align: center;
+        }
+        .dock { width: 100%; display: flex; flex-direction: column; gap: 9px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.12); }
+        .slider { flex: 1; -webkit-appearance: none; appearance: none; height: 4px; border-radius: 9999px; background: rgba(255,255,255,0.22); outline: none; }
+        .slider::-webkit-slider-thumb { -webkit-appearance: none; width: 13px; height: 13px; border-radius: 50%; background: #f1d8aa; cursor: pointer; box-shadow: 0 0 10px rgba(241,216,170,0.8); }
+        .modal-bg { position: fixed; inset: 0; z-index: 85; background: rgba(6,8,14,0.86); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 16px; }
+        .paper-box { width: 100%; max-width: 500px; max-height: 85dvh; overflow-y: auto; border-radius: 22px; background: linear-gradient(180deg,#fcfaf5,#f3ead9); color: #241f1c; border: 1.5px solid #c99a5b; padding: 24px 20px 34px; }
+        .paper-box p { margin: 0 0 15px; font-size: 14.5px; line-height: 1.88; word-break: keep-all; }
+        .blocked-card { width: 92%; max-width: 420px; margin: auto; border-radius: 24px; padding: 30px 22px; background: rgba(15,20,32,0.96); border: 1.5px solid rgba(244,63,94,0.5); text-align: center; }
+        .toast-bar {
+            position: fixed; bottom: 42px; left: 50%; transform: translateX(-50%) translateY(14px); z-index: 95;
+            width: 90%; max-width: 390px; padding: 12px 16px; border-radius: 15px; background: rgba(11,14,22,0.96);
+            border: 1.5px solid #d4af7a; color: #f6e3c2; font-size: 12.5px; font-weight: 800; text-align: center;
+            opacity: 0; pointer-events: none; transition: all 0.25s ease;
+        }
+        .toast-bar.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+    </style>
+</head>
+<body>
+    <canvas id="dawnCanvas"></canvas>
+    <button id="backToDirBtn" type="button" class="back-dir-btn hidden">⬅ 관장님 발송 화면으로</button>
+    <audio id="directVoiceEl" preload="auto" playsinline style="display:none;"></audio>
+
+    <!-- LAYER 1: ULTRA-CLEAN 3-STEP DIRECTOR PORTAL (관장님 → 학부모 재배포용) -->
+    <main id="directorLayer" class="layer hidden">
+        <div class="dir-wrap">
+            <section class="dir-card">
+                <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+                    <span class="pill-tag" style="background:rgba(212,175,122,0.16);border:1px solid rgba(212,175,122,0.45);color:#f3dfc1;">
+                        🎬 별하 정회원 관장님 전용
+                    </span>
+                    <span id="sheetBadge" style="font-size:11px;font-weight:800;color:#6ee7b7;">⏳ 회원 명부 확인 중...</span>
+                </div>
+
+                <h1 class="serif-kr" style="margin:0 0 6px;font-size:21px;font-weight:800;color:#fff;word-break:keep-all;">
+                    어느 새벽, 부모님께 띄우는 영상편지
+                </h1>
+                <p style="margin:0 0 16px;font-size:12.5px;color:#cbd5e1;line-height:1.58;word-break:keep-all;">
+                    별하 회원 인증코드만 입력하시면 <strong>우리 도장 전용 암호화 링크</strong>가 3초 만에 발급되어 학부모님께 바로 전달할 수 있습니다.
+                </p>
+
+                <label for="codeInput" style="display:block;font-size:12px;font-weight:800;color:#ebd0a0;margin-bottom:6px;">
+                    1. 별하 인증코드 입력 (예: BH-101)
+                </label>
+                <div style="display:flex;gap:8px;">
+                    <input id="codeInput" type="text" class="inp-box" placeholder="예: BH-101" autocomplete="off">
+                    <button id="authBtn" type="button" class="btn-gold" style="width:auto;flex-shrink:0;padding:0 18px;">인증</button>
+                </div>
+                <div id="authFeedback" class="hidden" style="margin-top:10px;padding:10px 12px;border-radius:12px;font-size:12px;font-weight:800;line-height:1.5;"></div>
+
+                <div id="dirUnlockedBox" class="hidden" style="margin-top:16px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.12);display:flex;flex-direction:column;gap:13px;">
+                    <div style="padding:10px 13px;border-radius:12px;background:rgba(16,185,129,0.14);border:1px solid rgba(52,211,153,0.4);font-size:12.5px;font-weight:900;color:#ecfdf5;">
+                        ✅ <span id="dirWelcomeText"></span>
+                    </div>
+
+                    <div id="dirVoiceSection">
+                        <label style="display:block;font-size:12px;font-weight:800;color:#ebd0a0;margin-bottom:6px;">
+                            2. 학부모님께 들려줄 목소리 선택 (성우 포함/제외 가능)
+                        </label>
+                        <div class="v-grid" id="dirVoiceChips"></div>
+                    </div>
+
+                    <div>
+                        <label for="dirBandInput" style="display:block;font-size:12px;font-weight:800;color:#ebd0a0;margin-bottom:6px;">
+                            3. 우리 도장 개인성장밴드 주소 (선택 · 자동 임시저장)
+                        </label>
+                        <input id="dirBandInput" type="url" class="inp-box" style="font-size:13px;font-weight:500;"
+                               placeholder="https://band.us/... (비워두면 버튼 숨김)">
+                    </div>
+
+                    <div style="display:flex;flex-direction:column;gap:8px;padding-top:4px;">
+                        <button id="shareKakaoNowBtn" type="button" class="btn-gold">
+                            📲 학부모님께 카톡·문자로 바로 보내기
+                        </button>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                            <button id="copyParentLinkBtn" type="button" class="btn-sub">📋 문구+링크 복사</button>
+                            <button id="previewParentBtn" type="button" class="btn-sub" style="border-color:rgba(212,175,122,0.45);color:#f6e3c2;">👀 학부모 화면 미리보기</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- LAYER 2: PARENT CINEMATIC FLYING-ENVELOPE & TEAR-JERKING VIDEO LETTER -->
+    <main id="parentLayer" class="layer hidden">
+        <div id="cinemaBox" class="cinema-box mood-arrive">
+            <div class="letterbox-bar top" aria-hidden="true"></div>
+            <div class="letterbox-bar bot" aria-hidden="true"></div>
+            <div class="lens-flare" aria-hidden="true"></div>
+            <div class="anamorphic-streak" aria-hidden="true"></div>
+            <div class="cinema-vignette" aria-hidden="true"></div>
+
+            <!-- Arrival Stage -->
+            <section id="arriveStage" class="arrive-stage">
+                <span class="pill-tag" style="background:rgba(212,175,122,0.16);border:1px solid rgba(212,175,122,0.48);color:#f3dfc1;margin-bottom:10px;">
+                    어느 새벽, 부모님께 도착한 영상편지
+                </span>
+                <h1 id="coverDojang" class="serif-kr" style="margin:0 0 8px;font-size:25px;font-weight:800;color:#f7e4c3;word-break:keep-all;text-shadow:0 4px 18px rgba(0,0,0,0.65);"></h1>
+                <p class="serif-kr" style="margin:0;font-size:13.5px;line-height:1.68;color:rgba(247,243,235,0.88);word-break:keep-all;max-width:310px;">
+                    잠든 아이의 얼굴을 바라보던 어느 새벽,<br>진심을 담아 띄운 편지가 지금 막 도착했습니다.
+                </p>
+
+                <div id="envTrigger" role="button" tabindex="0" class="env-wrap">
+                    <div class="env-float">
+                        <div class="linen-env">
+                            <div class="env-sheet serif-kr">
+                                <div style="font-size:10px;letter-spacing:0.14em;color:#9a7b52;margin-bottom:8px;">2026. 12 · DAWN LETTER</div>
+                                <div style="font-size:13px;font-weight:700;line-height:1.65;color:#2b241d;">
+                                    “시간은 되돌릴 수 없지만,<br>그 시간을 사랑했던 마음은<br>남겨줄 수 있으니까요.”
+                                </div>
+                            </div>
+                            <div class="env-pocket">
+                                <svg viewBox="0 0 272 192" width="100%" height="100%" preserveAspectRatio="none">
+                                    <polygon points="0,0 136,106 0,192" fill="#ebe0cd"/>
+                                    <polygon points="272,0 136,106 272,192" fill="#e6d9c3"/>
+                                    <polygon points="0,192 136,92 272,192" fill="#f3ead9" stroke="#d5c2a4" stroke-width="1"/>
+                                </svg>
+                                <div id="envStampFrom" class="serif-kr" style="position:absolute;bottom:15px;left:0;right:0;text-align:center;font-size:12px;font-weight:800;color:#6b5438;"></div>
+                            </div>
+                            <div class="env-flap">
+                                <svg viewBox="0 0 272 104" width="100%" height="100%" preserveAspectRatio="none" style="filter:drop-shadow(0 5px 8px rgba(0,0,0,0.14));">
+                                    <polygon points="0,0 272,0 136,102" fill="#f8f2e6" stroke="#d9c6a9" stroke-width="1"/>
+                                </svg>
+                            </div>
+                            <div class="env-seal serif-kr">眞</div>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="openEnvBtn" type="button" class="btn-gold" style="width:auto;padding:14px 30px;border-radius:9999px;">
+                    ✉️ 편지 봉투 열어보기
+                </button>
+                <p style="margin:10px 0 0;font-size:12px;color:rgba(235,208,160,0.88);font-weight:600;">
+                    🔊 소리를 켜고 감상해 주세요
+                </p>
+            </section>
+
+            <!-- Continuous Cinema Player Stage -->
+            <section id="playerStage" class="player-stage hidden">
+                <div class="hud-row">
+                    <button id="voiceCycleBtn" type="button" class="hud-btn">
+                        <span id="hudVoiceLabel">🎻 영화 OST 재생 중</span>
+                    </button>
+                    <div style="display:flex;gap:6px;">
+                        <button id="fullReadTopBtn" type="button" class="hud-btn">📖 전문</button>
+                        <button id="muteBtn" type="button" class="hud-btn"><span id="muteIc">🔊</span></button>
+                    </div>
+                </div>
+
+                <div class="story-area">
+                    <div id="chapterLbl" style="font-size:11px;font-weight:800;letter-spacing:0.16em;color:rgba(241,216,170,0.88);margin-bottom:6px;text-transform:uppercase;">어느 새벽의 사진첩</div>
+
+                    <!-- Bespoke Cinema Scene Art Backdrop (Ken Burns Motion) -->
+                    <div id="sceneArtStage" class="scene-art-stage">
+                        <div id="sceneArtInner" class="scene-art-inner"></div>
+                    </div>
+
+                    <div id="subBox" class="sub-box serif-kr">
+                        <p id="subPrev" class="sub-prev"></p>
+                        <p id="subMain" class="sub-main"></p>
+                        <div id="subSign" class="hidden" style="margin-top:14px;font-size:20px;font-weight:800;color:#f4d8a3;text-shadow:0 0 20px rgba(244,216,163,0.5);"></div>
+                    </div>
+
+                    <div id="endCard" class="end-card hidden">
+                        <a id="endBandLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden"
+                           style="display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-bottom:10px;padding:13px;border-radius:13px;background:linear-gradient(90deg,#157347,#198754);color:#fff;font-size:13.5px;font-weight:900;text-decoration:none;">
+                            <span>🌿</span><span id="endBandText">개인성장밴드 입장하기</span><span>→</span>
+                        </a>
+                        <div id="promiseBtnWrap">
+                            <button id="promiseBtn" type="button"
+                                    style="width:100%;padding:13px;border-radius:13px;border:0;background:linear-gradient(90deg,#7c2d12,#9a3412);color:#fef3c7;font-size:13.5px;font-weight:900;cursor:pointer;">
+                                ❤️ 관장님께 감사 마음 전하기 &amp; 성장 기록 약속
+                            </button>
+                        </div>
+                        <div id="promiseDoneBox" class="hidden" style="padding:11px 12px;border-radius:13px;background:#fffbf2;border:1.5px solid #c99a5b;font-size:12.5px;font-weight:800;color:#7c2d12;">
+                            💌 따뜻한 마음이 전해졌습니다. 아이의 소중한 어린 시절을 진심으로 기록하겠습니다.
+                        </div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px;">
+                            <button id="endFullBtn" type="button" style="padding:10px;border-radius:11px;border:1px solid #c99a5b;background:#f7eedc;color:#5c4223;font-size:12px;font-weight:800;cursor:pointer;">📖 편지 전문</button>
+                            <button id="endReplayBtn" type="button" style="padding:10px;border-radius:11px;border:1px solid #d6d3d1;background:#fff;color:#292524;font-size:12px;font-weight:800;cursor:pointer;">🔄 다시 보기</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dock">
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        <span id="tCur" style="font-size:11px;color:rgba(243,227,198,0.85);min-width:34px;">0:00</span>
+                        <input id="progSlider" type="range" min="0" max="1000" value="0" class="slider">
+                        <span id="tTot" style="font-size:11px;color:rgba(243,227,198,0.85);min-width:34px;text-align:right;">--:--</span>
+                    </div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;">
+                        <button id="ppBtn" type="button" class="hud-btn">⏸ 일시정지</button>
+                        <button id="skipEndBtn" type="button" class="hud-btn" style="opacity:0.88;">마지막 서명 보기</button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- LAYER 3: BLOCKED / TAMPERED / DOMAIN-LOCKED VIEW -->
+    <section id="blockedLayer" class="layer hidden" style="justify-content:center;padding:20px;">
+        <div class="blocked-card">
+            <div style="font-size:32px;margin-bottom:12px;">🔒</div>
+            <h1 id="blkTitle" style="margin:0 0 10px;font-size:18px;font-weight:900;color:#fff;word-break:keep-all;">
+                별하길동무 정회원 인증 도장 전용 영상편지입니다
+            </h1>
+            <p id="blkDesc" style="margin:0 0 18px;font-size:13px;line-height:1.65;color:#cbd5e1;word-break:keep-all;">
+                허용되지 않은 도메인이거나 임의로 수정된 주소입니다.
+            </p>
+            <button id="blkGoDirBtn" type="button" class="btn-gold">🔑 정회원 인증 화면으로 이동</button>
+        </div>
+    </section>
+
+    <!-- FULL LETTER MODAL -->
+    <div id="fullModal" class="modal-bg hidden">
+        <article class="paper-box">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:10px;margin-bottom:14px;border-bottom:1px solid rgba(154,107,47,0.25);">
+                <span style="font-size:13.5px;font-weight:900;color:#785324;">어느 새벽에 띄우는 편지 (전문)</span>
+                <button id="closeFullBtn" type="button" style="width:30px;height:30px;border-radius:9999px;border:0;background:rgba(120,83,36,0.14);color:#5c4223;font-weight:900;cursor:pointer;">✕</button>
+            </div>
+            <div id="fullModalBody" class="serif-kr"></div>
+        </article>
+    </div>
+
+    <div id="appToast" class="toast-bar">알림</div>
+
+    <script>
+        (function () {
+            "use strict";
+            var A = window.__BH_APP__;
+            var SHEET_ID = "14j0m3A2uq1oWAc9JYrzg5mlPLrxjh2lJXZk1USrGBFU";
+            var SHEET_NAME = "시트1";
+            var CACHE_KEY_SHEET = "bh_dawn_sheet_cache_v6";
+            var CACHE_KEY_FORM  = "bh_dawn_dir_form_v6";
+
+            document.addEventListener("contextmenu", function (e) {
+                if (A.mode === "parent") e.preventDefault();
+            });
+
+            function toast(msg) {
+                var el = document.getElementById("appToast");
+                el.textContent = msg;
+                el.classList.add("on");
+                clearTimeout(toast._t);
+                toast._t = setTimeout(function () { el.classList.remove("on"); }, 2900);
+            }
+
+            // 1. GOOGLE SHEETS LIVE SYNC + LOCALSTORAGE CACHE
+            var membersMap = {};
+            var sheetReady = false;
+
+            try {
+                var cached = localStorage.getItem(CACHE_KEY_SHEET);
+                if (cached) {
+                    var parsedCache = JSON.parse(cached);
+                    if (parsedCache && typeof parsedCache === "object") {
+                        membersMap = parsedCache;
+                        sheetReady = true;
+                    }
+                }
+            } catch (e) {}
+
+            function isExpired(str) {
+                var m = /(\d{4})[-./](\d{1,2})[-./](\d{1,2})/.exec(String(str || "").trim());
+                if (!m) return false;
+                return Date.now() > new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 23, 59, 59).getTime();
+            }
+
+            function applySheetRows(rows) {
+                var map = {}, active = 0;
+                for (var i = 0; i < rows.length; i++) {
+                    var r = rows[i];
+                    if (!r || !r.length) continue;
+                    var rawC = String(r[0] || "").trim();
+                    if (!rawC || rawC === "인증코드") continue;
+                    var c = A.normalizeCode(rawC);
+                    var dj = String(r[1] || "").trim();
+                    var ms = String(r[2] || "").trim();
+                    var st = String(r[3] || "").trim();
+                    var ex = String(r[4] || "").trim();
+                    map[c] = { code: c, dojang: dj, master: ms, status: st, expiry: ex };
+                    if (st === "허용" && dj && !isExpired(ex)) active++;
+                }
+                membersMap = map;
+                sheetReady = true;
+                try { localStorage.setItem(CACHE_KEY_SHEET, JSON.stringify(map)); } catch (e) {}
+
+                var b = document.getElementById("sheetBadge");
+                if (b) b.textContent = "🟢 정회원 명부 연동 완료 (" + active + "개 도장)";
+
+                if (A.mode === "parent" && !A.isPreviewFromDirector && A.code) {
+                    var rec = membersMap[A.code];
+                    if (rec) {
+                        if (rec.status === "중지") {
+                            showBlocked("⛔ 현재 사용이 중지된 도장 링크입니다", "별하 본부 권한이 중지되어 열람할 수 없습니다.");
+                        } else if (isExpired(rec.expiry)) {
+                            showBlocked("⛔ 이용 기간이 만료된 도장 링크입니다", "해당 링크의 이용 기간이 종료되었습니다.");
+                        }
+                    }
+                }
+            }
+
+            window.__bhV6SheetCb = function (resp) {
+                try {
+                    if (!resp || !resp.table || !resp.table.rows) return;
+                    var out = [];
+                    for (var i = 0; i < resp.table.rows.length; i++) {
+                        var cs = resp.table.rows[i].c || [], row = [];
+                        for (var j = 0; j < 5; j++) {
+                            var cell = cs[j];
+                            var val = cell ? (cell.f !== undefined && cell.f !== null ? cell.f : cell.v) : "";
+                            row.push(val !== null && val !== undefined ? String(val) : "");
+                        }
+                        out.push(row);
+                    }
+                    applySheetRows(out);
+                } catch (e) {}
+            };
+
+            function loadSheet() {
+                var sc = document.createElement("script");
+                sc.async = true;
+                sc.src = "https://" + "docs.google.com/spreadsheets/d/" + SHEET_ID +
+                         "/gviz/tq?tqx=responseHandler:__bhV6SheetCb&sheet=" + encodeURIComponent(SHEET_NAME) + "&_=" + Date.now();
+                document.head.appendChild(sc);
+            }
+
+            // 2. BESPOKE EMOTIONAL CINEMA ART BACKDROPS (6 SCENES)
+            var SCENE_ARTS = {
+                album: '<svg viewBox="0 0 360 158" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="lampG" cx="50%" cy="20%" r="70%"><stop offset="0%" stop-color="#fde3a7" stop-opacity="0.45"/><stop offset="100%" stop-color="#0d1220" stop-opacity="0"/></radialGradient></defs><rect width="360" height="158" fill="url(#lampG)"/><g transform="translate(88,36) rotate(-4)"><rect x="0" y="0" width="90" height="96" rx="6" fill="#f7eedc" opacity="0.92"/><rect x="8" y="8" width="74" height="62" rx="3" fill="#3a2f35"/><circle cx="45" cy="34" r="12" fill="#f3d5a5" opacity="0.85"/><path d="M27 66 C32 50 58 50 63 66 Z" fill="#c99a5b" opacity="0.8"/></g><g transform="translate(174,30) rotate(5)"><rect x="0" y="0" width="96" height="102" rx="6" fill="#fffaf0"/><rect x="9" y="9" width="78" height="66" rx="3" fill="#2c2938"/><circle cx="38" cy="36" r="10" fill="#fde3a7" opacity="0.9"/><circle cx="60" cy="40" r="8" fill="#f5b895" opacity="0.85"/><path d="M22 72 C26 54 74 54 76 72 Z" fill="#d4af7a" opacity="0.75"/><line x1="20" y1="88" x2="76" y2="88" stroke="#c4a67b" stroke-width="2" stroke-linecap="round"/></g><circle cx="60" cy="32" r="2" fill="#fde3a7" opacity="0.7"/><circle cx="305" cy="45" r="2.5" fill="#fde3a7" opacity="0.6"/></svg>',
+                sleep: '<svg viewBox="0 0 360 158" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="moonG" cx="72%" cy="28%" r="55%"><stop offset="0%" stop-color="#fff0c2" stop-opacity="0.4"/><stop offset="100%" stop-color="#0f1526" stop-opacity="0"/></radialGradient></defs><rect width="360" height="158" fill="url(#moonG)"/><path d="M256 26 A22 22 0 1 0 282 54 A17 17 0 1 1 256 26 Z" fill="#fde8b4" opacity="0.92"/><circle cx="72" cy="34" r="1.8" fill="#fff"/><circle cx="115" cy="24" r="1.3" fill="#fde8b4"/><circle cx="152" cy="42" r="1.5" fill="#fff"/><circle cx="204" cy="28" r="1.8" fill="#fde8b4"/><circle cx="308" cy="32" r="1.4" fill="#fff"/><path d="M0 128 Q110 96 220 118 T360 114 L360 158 L0 158 Z" fill="#181f34" opacity="0.88"/><path d="M98 122 C118 96 158 92 184 114 C205 110 236 114 252 132 L88 134 Z" fill="#2c334d" stroke="#d4af7a" stroke-opacity="0.35" stroke-width="1.2"/></svg>',
+                dojang: '<svg viewBox="0 0 360 158" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="sunMat" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#f5c97b" stop-opacity="0.38"/><stop offset="100%" stop-color="#192136" stop-opacity="0.1"/></linearGradient></defs><rect width="360" height="158" fill="url(#sunMat)"/><polygon points="40,0 135,0 240,158 110,158" fill="#fde8b4" opacity="0.12"/><polygon points="150,0 235,0 325,158 215,158" fill="#fde8b4" opacity="0.09"/><rect x="0" y="114" width="360" height="44" fill="#2a242b" opacity="0.72"/><line x1="0" y1="114" x2="360" y2="114" stroke="#e8c382" stroke-opacity="0.45" stroke-width="1.2"/><g transform="translate(132,58)"><circle cx="48" cy="18" r="11" fill="#fde3a7" opacity="0.9"/><path d="M32 58 L42 32 L54 32 L64 58 Z" fill="#fff7e6" opacity="0.88"/><rect x="37" y="45" width="22" height="4.5" rx="2" fill="#111827" stroke="#fbbf24" stroke-width="0.9"/></g><circle cx="96" cy="52" r="3" fill="#fde3a7" opacity="0.6"/><circle cx="268" cy="48" r="2.5" fill="#fde3a7" opacity="0.7"/></svg>',
+                journal: '<svg viewBox="0 0 360 158" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="inkG" cx="50%" cy="55%" r="60%"><stop offset="0%" stop-color="#f6d28b" stop-opacity="0.34"/><stop offset="100%" stop-color="#131929" stop-opacity="0"/></radialGradient></defs><rect width="360" height="158" fill="url(#inkG)"/><path d="M68 118 Q124 102 180 116 Q236 102 292 118 L284 42 Q232 30 180 44 Q128 30 76 42 Z" fill="#fcf5e6" fill-opacity="0.9" stroke="#c99a5b" stroke-width="1.5"/><line x1="180" y1="44" x2="180" y2="116" stroke="#c99a5b" stroke-width="1.4"/><line x1="94" y1="62" x2="162" y2="62" stroke="#b08c5a" stroke-width="1.6" stroke-linecap="round"/><line x1="94" y1="76" x2="156" y2="76" stroke="#b08c5a" stroke-width="1.6" stroke-linecap="round"/><line x1="94" y1="90" x2="148" y2="90" stroke="#b08c5a" stroke-width="1.6" stroke-linecap="round"/><line x1="198" y1="62" x2="266" y2="62" stroke="#b08c5a" stroke-width="1.6" stroke-linecap="round"/><line x1="198" y1="76" x2="258" y2="76" stroke="#b08c5a" stroke-width="1.6" stroke-linecap="round"/><path d="M238 82 C258 58 286 38 302 24 C290 48 268 72 242 88 Z" fill="#f3d28e" stroke="#9a6b2f" stroke-width="1"/></svg>',
+                future: '<svg viewBox="0 0 360 158" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="starG" cx="50%" cy="50%" r="60%"><stop offset="0%" stop-color="#fde3a7" stop-opacity="0.35"/><stop offset="100%" stop-color="#0f1526" stop-opacity="0"/></radialGradient></defs><rect width="360" height="158" fill="url(#starG)"/><polyline points="56,104 114,68 180,82 246,44 304,64" fill="none" stroke="#f5d598" stroke-width="1.4" stroke-dasharray="4 4" opacity="0.75"/><circle cx="56" cy="104" r="4" fill="#fff3d1"/><circle cx="114" cy="68" r="5" fill="#fde3a7"/><circle cx="180" cy="82" r="6.5" fill="#fff8e3"/><circle cx="246" cy="44" r="5" fill="#fde3a7"/><circle cx="304" cy="64" r="4" fill="#fff3d1"/><text x="180" y="132" text-anchor="middle" fill="#f3dfc1" font-size="11" letter-spacing="4" opacity="0.85">5 YEARS · 10 YEARS LATER</text></svg>',
+                sunrise: '<svg viewBox="0 0 360 158" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="dawnSun" cx="50%" cy="95%" r="85%"><stop offset="0%" stop-color="#fff4cc" stop-opacity="0.95"/><stop offset="35%" stop-color="#f5b864" stop-opacity="0.62"/><stop offset="75%" stop-color="#8c4c3e" stop-opacity="0.25"/><stop offset="100%" stop-color="#1a1f33" stop-opacity="0"/></radialGradient></defs><rect width="360" height="158" fill="url(#dawnSun)"/><circle cx="180" cy="126" r="34" fill="#fff6d6" opacity="0.92"/><line x1="180" y1="74" x2="180" y2="28" stroke="#fff4cc" stroke-width="1.4" opacity="0.45"/><line x1="138" y1="88" x2="96" y2="48" stroke="#fff4cc" stroke-width="1.2" opacity="0.35"/><line x1="222" y1="88" x2="264" y2="48" stroke="#fff4cc" stroke-width="1.2" opacity="0.35"/><path d="M0 128 Q90 118 180 126 T360 124 L360 158 L0 158 Z" fill="#241b1d" opacity="0.82"/></svg>'
+            };
+
+            // 3. COMPLETE VERBATIM LETTER (17 EMOTIONAL CINEMA CUES WITH SCENE ART & CLIMAX FLAGS)
+            var CUES = [
+                { lbl: "어느 새벽의 사진첩", mood: "mood-dawn1", art: "album", lvl: 0, txt: "유난히 잠이 오지 않아 뒤척이던 어느 새벽,\n문득 제 아이들의 어린 시절이 담긴\n앨범을 펼쳐보았습니다." },
+                { lbl: "어느 새벽의 사진첩", mood: "mood-dawn1", art: "album", lvl: 0, txt: "작고 앳되었던 얼굴….\n한없이 해맑았던 웃음….\n제 품에 쏙 들어오던 작은 몸….\n지금은 훌쩍 자라버린 아이들의 어린 시절을\n한 장 한 장 들여다보았습니다." },
+                { lbl: "미안함과 고마움", mood: "mood-dawn1", art: "album", lvl: 0, txt: "사진을 보며 한참을 웃기도 했고,\n어느 순간에는 눈물이 흐르기도 했습니다." },
+                { lbl: "미안함과 고마움", mood: "mood-dawn1", art: "album", lvl: 1, climax: true, txt: "조금 더 많이 안아줄걸….\n조금 더 따뜻하게 말해줄걸….\n바쁘다는 이유로 미루었던 수많은 순간들에 대한 미안함과\n어느새 이렇게 자라준 아이들에 대한 고마움,\n그리고 이루 말할 수 없는 뿌듯함이 밀려왔습니다." },
+                { lbl: "곤히 잠든 얼굴을 보며", mood: "mood-dawn2", art: "sleep", lvl: 1, txt: "앨범을 덮고 곤히 잠들어 있는\n아이들의 얼굴을 바라보았습니다.\n\n한참을 그렇게 바라보는데,\n가슴 깊은 곳에서 무언가 벅차오르는 감정을\n어떤 말로도 표현할 수가 없었습니다." },
+                { lbl: "곤히 잠든 얼굴을 보며", mood: "mood-dawn2", art: "sleep", lvl: 1, climax: true, txt: "매일 함께하기에 미처 깨닫지 못했던 것 같습니다.\n\n지금 내 곁에 있는 아이들의 모습도\n언젠가는 사진 속에서만 만날 수 있는\n그리운 어린 시절이 된다는 것을…." },
+                { lbl: "우리 도장 아이들", mood: "mood-dawn2", art: "dojang", lvl: 1, txt: "그날 새벽, 문득 우리 도장 아이들이 생각났습니다.\n\n매일 도장 문을 열고 들어오는 아이들.\n선생님을 부르며 달려오는 아이들.\n작은 칭찬에도 환하게 웃는 아이들.\n잘되지 않아 속상해하고, 울다가도 다시 도전하는 아이들." },
+                { lbl: "단 한 번뿐인 어린 시절", mood: "mood-dawn2", art: "dojang", lvl: 1, txt: "우리에게는 익숙한 일상이지만,\n아이들에게는 다시 돌아오지 않을\n단 한 번뿐인 어린 시절이라는 생각이 들었습니다.\n\n그래서 우리 아이들의 시간을 기록해 보고 싶어졌습니다." },
+                { lbl: "마음을 담는 기록", mood: "mood-morning", art: "journal", lvl: 2, txt: "단순히 얼마나 운동을 잘하게 되었는지,\n어떤 띠를 매고 어떤 기술을 배웠는지를\n기록하는 것이 아니라…." },
+                { lbl: "마음을 담는 기록", mood: "mood-morning", art: "journal", lvl: 2, txt: "아이가 어떤 일에 행복해했는지,\n어떤 순간에 용기를 내었는지,\n어떤 따뜻한 마음을 가지고 있었는지,\n얼마나 많은 사람의 사랑과 응원 속에서 성장했는지를\n기록하고 싶어졌습니다." },
+                { lbl: "먼 훗날의 아이에게", mood: "mood-morning", art: "future", lvl: 2, txt: "5년 후…. 10년 후….\n혹은 그보다 훨씬 더 많은 시간이 흐른 어느 날….\n\n우리 아이가 우연히 이 기록을 펼쳐보았으면 좋겠습니다.\n그리고 그 안에서 어린 시절의 자신을 만나며\n이런 마음을 느꼈으면 좋겠습니다." },
+                { lbl: "먼 훗날의 아이에게", mood: "mood-morning", art: "future", lvl: 2, climax: true, txt: "'나도 참 많이 사랑받았구나.'\n\n'나의 작은 노력까지 기억해 주는 사람들이 있었구나.'\n\n'우리 부모님은 내가 이렇게 자라기를 바라셨구나.'" },
+                { lbl: "소중한 존재를 기억하도록", mood: "mood-morning", art: "future", lvl: 2, txt: "살아가다 마음이 지치고,\n스스로가 작게 느껴지는 순간이 찾아오더라도\n자신이 얼마나 소중한 존재였는지를\n이 기록을 통해 다시 기억할 수 있었으면 좋겠습니다." },
+                { lbl: "개인성장밴드, 미래로 보내는 선물", mood: "mood-sunrise", art: "sunrise", lvl: 2, txt: "앞으로 만들어갈 개인성장밴드는\n부모님께 아이의 수련 과정을 전달하는 공간이기도 하지만,\n그보다 더 먼 훗날 이 글을 읽게 될\n우리 아이들에게 보내는 편지이자 선물입니다." },
+                { lbl: "진심을 담아 남기겠습니다", mood: "mood-sunrise", art: "sunrise", lvl: 2, txt: "부모님의 사랑과 지도자의 진심,\n그리고 아이의 소중한 어린 시절을\n한곳에 차곡차곡 담아보려 합니다.\n\n모든 순간을 기록할 수는 없겠지만,\n기록할 수 있는 순간만큼은 진심을 다해 남기겠습니다." },
+                { lbl: "시간을 사랑했던 마음", mood: "mood-sunrise", art: "sunrise", lvl: 2, climax: true, txt: "언젠가 저희가 아이들의 기억 속에서 희미해지는 날이 오더라도,\n아이들을 바라보았던 따뜻한 마음만큼은\n이곳에 오래도록 남아 있기를 바랍니다.\n\n시간은 되돌릴 수 없지만,\n그 시간을 사랑했던 마음은 남겨줄 수 있으니까요." },
+                { lbl: "2026년 12월, 부모의 마음으로", mood: "mood-sunrise", art: "sunrise", lvl: 2, isFinal: true, climax: true, txt: "2026년 12월,\n한 아이의 지도자이기 이전에\n똑같이 자녀를 사랑하는 부모의 마음으로…." }
+            ];
+
+            var CUE_RANGES = (function () {
+                var w = [], tot = 0;
+                for (var i = 0; i < CUES.length; i++) {
+                    var n = CUES[i].txt.replace(/\s+/g, "").length + 18;
+                    w.push(n); tot += n;
+                }
+                var arr = [], acc = 0;
+                for (var j = 0; j < w.length; j++) {
+                    arr.push({ s: acc / tot, e: (acc + w[j]) / tot });
+                    acc += w[j];
+                }
+                return arr;
+            })();
+
+            // 4. 20-YEAR FILM COMPOSER OST ENGINE (REVERB + FELT PIANO + CELLO + SOARING STRINGS)
+            var voiceEl = document.getElementById("directVoiceEl");
+            var audioCtx = null, bgmGain = null, reverbIn = null, bgmTimer = null;
+            var isMuted = false, isPaused = false, voicePlaying = false;
+            var playToken = 0, rafId = null, curCue = -1, curArtKey = "";
+            var bgmStartMs = 0, bgmElapsed = 0, BGM_DUR = 96;
+            var ostIntensity = 0; // 0: Solo Piano, 1: Piano+Cello, 2: Full Emotional Strings+Chimes
+
+            function ensureCtx() {
+                if (!audioCtx) {
+                    var AC = window.AudioContext || window.webkitAudioContext;
+                    if (AC) {
+                        audioCtx = new AC();
+                        bgmGain = audioCtx.createGain();
+                        bgmGain.gain.setValueAtTime(0.32, audioCtx.currentTime);
+
+                        // Warm Concert Hall Reverb Bus (Dual Feedback Delay + Lowpass)
+                        reverbIn = audioCtx.createGain();
+                        var d1 = audioCtx.createDelay(); d1.delayTime.value = 0.24;
+                        var d2 = audioCtx.createDelay(); d2.delayTime.value = 0.39;
+                        var fb1 = audioCtx.createGain(); fb1.gain.value = 0.38;
+                        var fb2 = audioCtx.createGain(); fb2.gain.value = 0.32;
+                        var lp = audioCtx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1850;
+                        var wet = audioCtx.createGain(); wet.gain.value = 0.36;
+
+                        reverbIn.connect(bgmGain);
+                        reverbIn.connect(d1); d1.connect(lp); lp.connect(fb1); fb1.connect(d2); d2.connect(fb2); fb2.connect(d1);
+                        lp.connect(wet); wet.connect(bgmGain);
+                        bgmGain.connect(audioCtx.destination);
+                    }
+                }
+                if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+                return audioCtx;
+            }
+
+            function duckBgm(speaking) {
+                voicePlaying = speaking;
+                if (!audioCtx || !bgmGain) return;
+                var t = audioCtx.currentTime;
+                var target = isMuted ? 0.0001 : (speaking ? 0.13 : 0.34);
+                try {
+                    bgmGain.gain.cancelScheduledValues(t);
+                    bgmGain.gain.setValueAtTime(bgmGain.gain.value, t);
+                    bgmGain.gain.linearRampToValueAtTime(target, t + 0.45);
+                } catch (e) {}
+            }
+
+            function playPiano(freq, off, dur, vel) {
+                if (isMuted) return;
+                var ctx = ensureCtx();
+                if (!ctx || !reverbIn) return;
+                var t = ctx.currentTime + off;
+                var o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), lp = ctx.createBiquadFilter(), g = ctx.createGain(), g2 = ctx.createGain();
+                o1.type = "sine"; o1.frequency.setValueAtTime(freq, t);
+                o2.type = "triangle"; o2.frequency.setValueAtTime(freq * 2, t);
+                g2.gain.setValueAtTime(0.09, t);
+                lp.type = "lowpass"; lp.frequency.setValueAtTime(1250, t);
+                g.gain.setValueAtTime(0.0001, t);
+                g.gain.linearRampToValueAtTime(vel || 0.2, t + 0.035);
+                g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+                o1.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(g); g.connect(reverbIn);
+                o1.start(t); o2.start(t); o1.stop(t + dur + 0.06); o2.stop(t + dur + 0.06);
+            }
+
+            function playStringPad(freqs, off, dur, vel) {
+                if (isMuted) return;
+                var ctx = ensureCtx();
+                if (!ctx || !reverbIn) return;
+                var t = ctx.currentTime + off;
+                var lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.setValueAtTime(920, t);
+                var env = ctx.createGain();
+                env.gain.setValueAtTime(0.0001, t);
+                env.gain.linearRampToValueAtTime(vel || 0.07, t + 1.15);
+                env.gain.setValueAtTime(vel || 0.07, t + Math.max(1.2, dur - 1.2));
+                env.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+                lp.connect(env); env.connect(reverbIn);
+                for (var i = 0; i < freqs.length; i++) {
+                    var o = ctx.createOscillator();
+                    o.type = "sawtooth";
+                    o.frequency.setValueAtTime(freqs[i], t);
+                    o.detune.setValueAtTime((i % 2 === 0 ? -6 : 6), t);
+                    o.connect(lp);
+                    o.start(t); o.stop(t + dur + 0.1);
+                }
+            }
+
+            function scheduleCinemaOst() {
+                if (isMuted) return;
+                // Tear-jerking K-Drama Ballad Progression: Fmaj7 -> G6 -> Em7 -> Am9 (14.4s cycle)
+                var arp = [
+                    [174.61,0.0,3.4,0.18],[261.63,0.45,2.8,0.14],[329.63,0.9,2.7,0.16],[440.00,1.35,2.8,0.18],[523.25,1.8,2.6,0.16],[440.00,2.45,2.2,0.13],
+                    [196.00,3.6,3.4,0.18],[293.66,4.05,2.8,0.14],[392.00,4.5,2.7,0.16],[493.88,4.95,2.8,0.18],[587.33,5.4,2.6,0.16],[493.88,6.05,2.2,0.13],
+                    [164.81,7.2,3.4,0.18],[246.94,7.65,2.8,0.14],[329.63,8.1,2.7,0.16],[493.88,8.55,2.8,0.17],[659.25,9.0,2.6,0.17],[587.33,9.65,2.2,0.13],
+                    [220.00,10.8,3.4,0.18],[329.63,11.25,2.8,0.14],[392.00,11.7,2.7,0.16],[493.88,12.15,2.8,0.18],[523.25,12.6,2.8,0.18],[659.25,13.25,2.6,0.15]
+                ];
+                for (var i = 0; i < arp.length; i++) playPiano(arp[i][0], arp[i][1], arp[i][2], arp[i][3]);
+
+                // Act 2+: Warm Cello Swell
+                if (ostIntensity >= 1) {
+                    playStringPad([174.61, 220.00], 0.0, 3.6, 0.055);
+                    playStringPad([196.00, 246.94], 3.6, 3.6, 0.055);
+                    playStringPad([164.81, 246.94], 7.2, 3.6, 0.055);
+                    playStringPad([220.00, 261.63], 10.8, 3.6, 0.06);
+                }
+                // Act 3 Climax: Soaring Emotional Violin Ensemble & Crystalline Chime
+                if (ostIntensity >= 2) {
+                    playStringPad([349.23, 523.25, 659.25], 0.0, 3.6, 0.048);
+                    playStringPad([392.00, 587.33, 659.25], 3.6, 3.6, 0.048);
+                    playStringPad([329.63, 493.88, 659.25], 7.2, 3.6, 0.05);
+                    playStringPad([440.00, 523.25, 659.25], 10.8, 3.6, 0.055);
+                    playPiano(1046.5, 1.8, 2.4, 0.07);
+                    playPiano(1318.5, 9.0, 2.6, 0.075);
+                }
+            }
+
+            function startBgm() {
+                stopBgm();
+                if (isMuted) return;
+                ensureCtx(); duckBgm(voicePlaying); scheduleCinemaOst();
+                bgmTimer = setInterval(function () { if (!isMuted) scheduleCinemaOst(); }, 14400);
+            }
+            function stopBgm() { if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; } }
+
+            function fmtTime(s) {
+                if (!isFinite(s) || s < 0) s = 0;
+                var m = Math.floor(s / 60), sec = Math.floor(s % 60);
+                return m + ":" + (sec < 10 ? "0" + sec : sec);
+            }
+
+            // 5. BUILT-IN KOREAN MALE & FEMALE AI VOICE ENGINE (WITH MP3 PRIORITY & ZERO-FREEZE FALLBACK)
+            var ttsTimer = null;
+            var cachedVoices = [];
+            function loadSysVoices() {
+                if ("speechSynthesis" in window) {
+                    try { cachedVoices = window.speechSynthesis.getVoices() || []; } catch (e) {}
+                }
+            }
+            loadSysVoices();
+            if ("speechSynthesis" in window && window.speechSynthesis.onvoiceschanged !== undefined) {
+                window.speechSynthesis.onvoiceschanged = loadSysVoices;
+            }
+
+            function pickKoreanAiVoice(gender) {
+                loadSysVoices();
+                var ko = cachedVoices.filter(function (v) { return (v.lang || "").toLowerCase().replace("_","-").indexOf("ko") === 0; });
+                if (!ko.length) return null;
+                var maleHints = ["injoon", "hyunsu", "bongjin", "gookmin", "male", "man", "남성", "남자"];
+                var femaleHints = ["sunhi", "yuna", "sora", "heami", "ji-min", "seoyeon", "female", "woman", "여성", "여자"];
+                var hints = gender === "male" ? maleHints : femaleHints;
+                for (var i = 0; i < ko.length; i++) {
+                    var nm = (ko[i].name || "").toLowerCase();
+                    for (var h = 0; h < hints.length; h++) {
+                        if (nm.indexOf(hints[h]) !== -1) return ko[i];
+                    }
+                }
+                return gender === "male" && ko.length > 1 ? ko[1] : ko[0];
+            }
+
+            function stopPlayback() {
+                playToken++;
+                duckBgm(false);
+                if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+                if (ttsTimer) { clearTimeout(ttsTimer); ttsTimer = null; }
+                try { voiceEl.pause(); voiceEl.onended = null; voiceEl.onerror = null; } catch (e) {}
+                if ("speechSynthesis" in window) {
+                    try { window.speechSynthesis.cancel(); } catch (e) {}
+                }
+            }
+
+            function showCue(idx) {
+                if (idx === curCue) return;
+                idx = Math.max(0, Math.min(CUES.length - 1, idx));
+                curCue = idx;
+                var c = CUES[idx], prev = idx > 0 ? CUES[idx - 1] : null;
+                ostIntensity = c.lvl || 0;
+                var cBox = document.getElementById("cinemaBox");
+                cBox.className = "cinema-box playing " + c.mood;
+
+                // Smoothly swap Scene Art when chapter art changes
+                if (c.art !== curArtKey) {
+                    curArtKey = c.art;
+                    var artSt = document.getElementById("sceneArtStage");
+                    artSt.classList.add("fade");
+                    setTimeout(function () {
+                        document.getElementById("sceneArtInner").innerHTML = SCENE_ARTS[c.art] || SCENE_ARTS.sunrise;
+                        artSt.classList.remove("fade");
+                    }, 240);
+                }
+
+                var box = document.getElementById("subBox");
+                box.classList.add("fade");
+                setTimeout(function () {
+                    document.getElementById("chapterLbl").textContent = c.lbl;
+                    document.getElementById("subPrev").textContent = prev ? prev.txt.split("\n").slice(-1)[0] : "";
+                    var mainEl = document.getElementById("subMain");
+                    mainEl.textContent = c.txt;
+                    mainEl.classList.toggle("climax", Boolean(c.climax));
+                    var sg = document.getElementById("subSign");
+                    if (c.isFinal) { sg.textContent = A.dojang; sg.classList.remove("hidden"); }
+                    else { sg.classList.add("hidden"); }
+                    box.classList.remove("fade");
+                }, 220);
+            }
+
+            function showEndCard() {
+                document.getElementById("endCard").classList.remove("hidden");
+                var bl = document.getElementById("endBandLink");
+                if (A.bandUrl) {
+                    bl.href = A.bandUrl;
+                    document.getElementById("endBandText").textContent = A.dojang + " 개인성장밴드 입장하기";
+                    bl.classList.remove("hidden");
+                } else { bl.classList.add("hidden"); }
+            }
+
+            function syncRatio(r, cur, tot) {
+                r = Math.max(0, Math.min(1, r));
+                var sl = document.getElementById("progSlider");
+                if (document.activeElement !== sl) sl.value = Math.round(r * 1000);
+                document.getElementById("tCur").textContent = fmtTime(cur);
+                document.getElementById("tTot").textContent = fmtTime(tot);
+                for (var i = 0; i < CUE_RANGES.length; i++) {
+                    if (r >= CUE_RANGES[i].s && (r < CUE_RANGES[i].e || i === CUE_RANGES.length - 1)) {
+                        showCue(i); break;
+                    }
+                }
+                if (r >= 0.96) showEndCard();
+            }
+
+            function syncHud(customText) {
+                document.getElementById("muteIc").textContent = isMuted ? "🔇" : "🔊";
+                document.getElementById("ppBtn").textContent = isPaused ? "▶ 계속 재생" : "⏸ 일시정지";
+                var lbl = document.getElementById("hudVoiceLabel");
+                if (customText) { lbl.textContent = customText; return; }
+                if (isMuted) lbl.textContent = "🔇 음소거";
+                else if (A.voice === "male") lbl.textContent = "👨 남자 AI 성우 낭독 중";
+                else if (A.voice === "female") lbl.textContent = "👩 여자 AI 성우 낭독 중";
+                else lbl.textContent = "🎻 영화 OST · 자막 감상 중";
+            }
+
+            function runBgmTimeline(tok) {
+                isPaused = false;
+                bgmStartMs = performance.now() - bgmElapsed * 1000;
+                syncHud(isMuted ? "🔇 음소거" : "🎻 영화 OST · 자막 감상 중");
+                function step() {
+                    if (tok !== playToken) return;
+                    if (!isPaused) {
+                        bgmElapsed = (performance.now() - bgmStartMs) / 1000;
+                        var r = Math.min(1, bgmElapsed / BGM_DUR);
+                        syncRatio(r, bgmElapsed, BGM_DUR);
+                        if (r >= 1) { showEndCard(); return; }
+                    }
+                    rafId = requestAnimationFrame(step);
+                }
+                rafId = requestAnimationFrame(step);
+            }
+
+            // Cue-by-Cue Built-in Korean AI Voice Runner (Works with Zero External MP3!)
+            function runBuiltInAiVoice(tok, startIdx) {
+                if (!("speechSynthesis" in window)) { runBgmTimeline(tok); return; }
+                var idx = startIdx || 0;
+                var gender = A.voice;
+                var chosenVoice = pickKoreanAiVoice(gender);
+                var estTotal = 105;
+                syncHud();
+
+                function speakIdx(i) {
+                    if (tok !== playToken) return;
+                    if (i >= CUES.length) {
+                        duckBgm(false);
+                        syncRatio(1, estTotal, estTotal);
+                        showEndCard();
+                        return;
+                    }
+                    showCue(i);
+                    var r = CUE_RANGES[i].s;
+                    var sl = document.getElementById("progSlider");
+                    if (document.activeElement !== sl) sl.value = Math.round(r * 1000);
+                    document.getElementById("tCur").textContent = fmtTime(r * estTotal);
+                    document.getElementById("tTot").textContent = fmtTime(estTotal);
+
+                    var textToSpeak = CUES[i].txt.replace(/\n+/g, " ") + (CUES[i].isFinal ? (" " + A.dojang) : "");
+                    var u = new SpeechSynthesisUtterance(textToSpeak);
+                    u.lang = "ko-KR";
+                    if (chosenVoice) u.voice = chosenVoice;
+                    u.pitch = gender === "male" ? 0.84 : 1.12;
+                    u.rate = gender === "male" ? 0.87 : 0.90;
+                    u.volume = 1.0;
+
+                    var started = false;
+                    var watchdog = setTimeout(function () {
+                        if (!started && tok === playToken) {
+                            // WebView blocked speechSynthesis -> seamlessly continue with OST + Subtitles
+                            duckBgm(false);
+                            bgmElapsed = r * BGM_DUR;
+                            runBgmTimeline(tok);
+                        }
+                    }, 1350);
+
+                    u.onstart = function () {
+                        started = true;
+                        clearTimeout(watchdog);
+                        if (tok === playToken) duckBgm(true);
+                    };
+                    u.onend = function () {
+                        clearTimeout(watchdog);
+                        if (tok !== playToken) return;
+                        duckBgm(false);
+                        ttsTimer = setTimeout(function () {
+                            if (tok === playToken && !isPaused) speakIdx(i + 1);
+                        }, 820);
+                    };
+                    u.onerror = function () {
+                        clearTimeout(watchdog);
+                        if (tok === playToken) {
+                            duckBgm(false);
+                            bgmElapsed = r * BGM_DUR;
+                            runBgmTimeline(tok);
+                        }
+                    };
+                    window.__bhKeepUtter = u;
+                    try { window.speechSynthesis.speak(u); } catch (e) { runBgmTimeline(tok); }
+                }
+
+                try { window.speechSynthesis.cancel(); } catch (e) {}
+                ttsTimer = setTimeout(function () { speakIdx(idx); }, 90);
+            }
+
+            function startLetterPlayback() {
+                stopPlayback();
+                var tok = playToken;
+                curCue = -1; curArtKey = ""; isPaused = false; bgmElapsed = 0;
+                document.getElementById("endCard").classList.add("hidden");
+                showCue(0);
+
+                if (isMuted || A.voice === "bgm") {
+                    runBgmTimeline(tok);
+                    return;
+                }
+
+                var src = A.voice === "male" ? A.audioSrc.male : (A.voice === "female" ? A.audioSrc.female : "");
+                if (!src) {
+                    runBuiltInAiVoice(tok, 0);
+                    return;
+                }
+
+                // Try MP3 first; if not present on server, fall back seamlessly to Built-in Korean AI Voice!
+                voiceEl.src = src;
+                voiceEl.volume = 1.0;
+                voiceEl.muted = false;
+                var switchedToAi = false;
+                function fallbackToBuiltInAi() {
+                    if (switchedToAi || tok !== playToken) return;
+                    switchedToAi = true;
+                    voiceEl.onerror = null;
+                    runBuiltInAiVoice(tok, 0);
+                }
+
+                voiceEl.onerror = fallbackToBuiltInAi;
+                voiceEl.onended = function () {
+                    if (tok !== playToken) return;
+                    duckBgm(false);
+                    syncRatio(1, voiceEl.duration || 1, voiceEl.duration || 1);
+                    showEndCard();
+                };
+
+                var p = voiceEl.play();
+                if (p && p.then) {
+                    p.then(function () {
+                        if (tok !== playToken) return;
+                        duckBgm(true);
+                        syncHud();
+                        function tick() {
+                            if (tok !== playToken) return;
+                            if (isFinite(voiceEl.duration) && voiceEl.duration > 1) {
+                                syncRatio(voiceEl.currentTime / voiceEl.duration, voiceEl.currentTime, voiceEl.duration);
+                            }
+                            rafId = requestAnimationFrame(tick);
+                        }
+                        rafId = requestAnimationFrame(tick);
+                    }).catch(fallbackToBuiltInAi);
+                } else {
+                    fallbackToBuiltInAi();
+                }
+            }
+
+            // 6. VIEW ROUTING & INTERACTIONS
+            function renderFullModal() {
+                var html = CUES.map(function (c) {
+                    return "<p>" + c.txt.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/\n/g,"<br>") + "</p>";
+                });
+                html.push("<p style='margin-top:18px;font-size:17px;font-weight:900;color:#7c2d12;'>" + A.dojang.replace(/</g,"&lt;") + "</p>");
+                document.getElementById("fullModalBody").innerHTML = html.join("");
+            }
+
+            function showBlocked(title, desc) {
+                stopPlayback(); stopBgm();
+                A.mode = "tampered";
+                document.getElementById("blkTitle").textContent = title;
+                document.getElementById("blkDesc").textContent = desc;
+                route();
+            }
+
+            function route() {
+                document.getElementById("directorLayer").classList.toggle("hidden", A.mode !== "director");
+                document.getElementById("parentLayer").classList.toggle("hidden", A.mode !== "parent");
+                var isBlk = A.mode === "tampered" || A.mode === "domain_blocked";
+                document.getElementById("blockedLayer").classList.toggle("hidden", !isBlk);
+                document.getElementById("blkGoDirBtn").classList.toggle("hidden", A.mode === "domain_blocked");
+                document.getElementById("backToDirBtn").classList.toggle("hidden", !(A.mode === "parent" && A.isPreviewFromDirector));
+
+                if (A.mode === "domain_blocked") {
+                    document.getElementById("blkTitle").textContent = "🔒 본부 공식 도메인 전용 콘텐츠입니다";
+                    document.getElementById("blkDesc").textContent = "무단 복제된 주소에서는 실행할 수 없습니다.";
+                }
+                if (A.mode === "parent") {
+                    document.getElementById("coverDojang").textContent = A.dojang;
+                    document.getElementById("envStampFrom").textContent = "From. " + A.dojang;
+                    document.getElementById("arriveStage").classList.remove("hidden");
+                    document.getElementById("playerStage").classList.add("hidden");
+                    document.getElementById("cinemaBox").className = "cinema-box mood-arrive";
+                    document.getElementById("envTrigger").classList.remove("opening");
+                    renderFullModal();
+                }
+            }
+
+            var openingNow = false;
+            function openEnv() {
+                if (openingNow) return;
+                openingNow = true;
+                ensureCtx();
+                playPiano(392, 0, 1.8, 0.22); playPiano(587.33, 0.2, 2.0, 0.22); playPiano(659.25, 0.42, 2.4, 0.2);
+                startBgm();
+                document.getElementById("envTrigger").classList.add("opening");
+                setTimeout(function () {
+                    document.getElementById("arriveStage").classList.add("hidden");
+                    document.getElementById("playerStage").classList.remove("hidden");
+                    openingNow = false;
+                    startLetterPlayback();
+                }, 880);
+            }
+            document.getElementById("envTrigger").addEventListener("click", openEnv);
+            document.getElementById("openEnvBtn").addEventListener("click", openEnv);
+
+            document.getElementById("ppBtn").addEventListener("click", function () {
+                isPaused = !isPaused;
+                if (voiceEl.src && A.voice !== "bgm" && !isMuted && !voiceEl.error && isFinite(voiceEl.duration)) {
+                    if (isPaused) { voiceEl.pause(); duckBgm(false); }
+                    else { voiceEl.play().catch(function(){}); duckBgm(true); }
+                } else if ("speechSynthesis" in window && A.voice !== "bgm" && !isMuted) {
+                    if (isPaused) { try { window.speechSynthesis.pause(); } catch(e){} duckBgm(false); }
+                    else { try { window.speechSynthesis.resume(); } catch(e){} duckBgm(true); }
+                } else if (!isPaused) {
+                    bgmStartMs = performance.now() - bgmElapsed * 1000;
+                }
+                syncHud();
+            });
+
+            document.getElementById("progSlider").addEventListener("input", function () {
+                var r = Number(this.value) / 1000;
+                if (voiceEl.src && isFinite(voiceEl.duration) && voiceEl.duration > 1 && !voiceEl.error) {
+                    voiceEl.currentTime = r * voiceEl.duration;
+                    syncRatio(r, voiceEl.currentTime, voiceEl.duration);
+                } else {
+                    bgmElapsed = r * BGM_DUR;
+                    bgmStartMs = performance.now() - bgmElapsed * 1000;
+                    syncRatio(r, bgmElapsed, BGM_DUR);
+                }
+            });
+
+            // Cycle only through HQ-enabled voices (lets parent turn voice on/off too)
+            document.getElementById("voiceCycleBtn").addEventListener("click", function () {
+                if (A.allowedVoices.length <= 1) return;
+                var idx = A.allowedVoices.indexOf(A.voice);
+                A.voice = A.allowedVoices[(idx + 1) % A.allowedVoices.length];
+                startLetterPlayback();
+            });
+            document.getElementById("muteBtn").addEventListener("click", function () {
+                isMuted = !isMuted;
+                if (isMuted) { stopPlayback(); stopBgm(); syncHud(); }
+                else { startBgm(); startLetterPlayback(); }
+            });
+            document.getElementById("skipEndBtn").addEventListener("click", function () {
+                showCue(CUES.length - 1); showEndCard();
+            });
+            document.getElementById("promiseBtn").addEventListener("click", function () {
+                playPiano(523.25, 0, 1.5, 0.24); playPiano(659.25, 0.14, 1.8, 0.24); playPiano(783.99, 0.3, 2.2, 0.22);
+                document.getElementById("promiseBtnWrap").classList.add("hidden");
+                document.getElementById("promiseDoneBox").classList.remove("hidden");
+            });
+            document.getElementById("fullReadTopBtn").addEventListener("click", function () { document.getElementById("fullModal").classList.remove("hidden"); });
+            document.getElementById("endFullBtn").addEventListener("click", function () { document.getElementById("fullModal").classList.remove("hidden"); });
+            document.getElementById("closeFullBtn").addEventListener("click", function () { document.getElementById("fullModal").classList.add("hidden"); });
+            document.getElementById("endReplayBtn").addEventListener("click", function () {
+                document.getElementById("promiseBtnWrap").classList.remove("hidden");
+                document.getElementById("promiseDoneBox").classList.add("hidden");
+                startBgm(); startLetterPlayback();
+            });
+            document.getElementById("backToDirBtn").addEventListener("click", function () {
+                stopPlayback(); stopBgm(); A.isPreviewFromDirector = false; A.mode = "director"; route();
+            });
+            document.getElementById("blkGoDirBtn").addEventListener("click", function () { A.mode = "director"; route(); });
+
+            // 7. DIRECTOR PORTAL LOGIC (DYNAMIC VOICE CHIPS BASED ON HQ SETTINGS)
+            var activeMember = null;
+            var pickedVoice = A.allowedVoices[0];
+
+            var voiceLabels = { male: "👨 남자 AI 성우", female: "👩 여자 AI 성우", bgm: "🎻 성우 빼기 (OST만)" };
+            var chipsWrap = document.getElementById("dirVoiceChips");
+            if (A.allowedVoices.length <= 1) {
+                document.getElementById("dirVoiceSection").classList.add("hidden");
+            } else {
+                chipsWrap.innerHTML = A.allowedVoices.map(function (vk) {
+                    return '<button type="button" data-v="' + vk + '" class="v-chip">' + voiceLabels[vk] + '</button>';
+                }).join("");
+            }
+
+            function saveDirForm() {
+                try {
+                    localStorage.setItem(CACHE_KEY_FORM, JSON.stringify({
+                        code: document.getElementById("codeInput").value.trim(),
+                        band: document.getElementById("dirBandInput").value.trim(),
+                        voice: pickedVoice
+                    }));
+                } catch (e) {}
+            }
+
+            try {
+                var saved = JSON.parse(localStorage.getItem(CACHE_KEY_FORM) || "null");
+                if (saved) {
+                    if (saved.code) document.getElementById("codeInput").value = saved.code;
+                    if (saved.band) document.getElementById("dirBandInput").value = saved.band;
+                    if (saved.voice && A.allowedVoices.indexOf(saved.voice) !== -1) pickedVoice = saved.voice;
+                }
+            } catch (e) {}
+
+            function setFeedback(ok, msg) {
+                var f = document.getElementById("authFeedback");
+                f.style.background = ok ? "rgba(16,185,129,0.14)" : "rgba(244,63,94,0.15)";
+                f.style.border = ok ? "1px solid rgba(52,211,153,0.45)" : "1px solid rgba(244,63,94,0.45)";
+                f.style.color = ok ? "#a7f3d0" : "#fda4af";
+                f.textContent = msg;
+                f.classList.remove("hidden");
+            }
+
+            function buildParentUrl() {
+                if (!activeMember) return "";
+                var base = (window.location.protocol === "http:" || window.location.protocol === "https:") && window.location.pathname.indexOf("srcdoc") === -1
+                    ? (window.location.origin + window.location.pathname)
+                    : "https://bh-master.github.io/byeolha-xmas/";
+                var p = new URLSearchParams();
+                p.set("c", activeMember.code);
+                p.set("d", activeMember.dojang);
+                p.set("v", pickedVoice);
+                var bUrl = A.sanitizeUrl(document.getElementById("dirBandInput").value);
+                if (bUrl) p.set("b", bUrl);
+                p.set("sig", A.computeSig(activeMember.code, activeMember.dojang));
+                return base + "?" + p.toString();
+            }
+
+            function buildShareText() {
+                return "✉️ 어느 새벽, 우리 아이들을 생각하며 적은 영상편지가 도착했습니다.\n\n소리를 켜고 [" + activeMember.dojang + "]에서 띄운 편지 봉투를 열어보세요 👇\n" + buildParentUrl();
+            }
+
+            function verifyDirector() {
+                var code = A.normalizeCode(document.getElementById("codeInput").value);
+                var box = document.getElementById("dirUnlockedBox");
+                if (!code) { box.classList.add("hidden"); setFeedback(false, "❗ 인증코드를 입력해 주세요 (예: BH-101)."); return; }
+                if (!sheetReady) { setFeedback(false, "⏳ 회원 명부를 불러오는 중입니다. 1초 후 다시 눌러주세요."); loadSheet(); return; }
+
+                var rec = membersMap[code];
+                if (!rec || !rec.dojang) { box.classList.add("hidden"); setFeedback(false, "❌ 등록되지 않았거나 도장명이 배정되지 않은 코드입니다."); return; }
+                if (rec.status === "중지") { box.classList.add("hidden"); setFeedback(false, "⛔ 사용 중지된 코드입니다. 별하 본부로 문의해 주세요."); return; }
+                if (isExpired(rec.expiry)) { box.classList.add("hidden"); setFeedback(false, "⛔ 이용 기간이 만료된 코드입니다."); return; }
+                if (rec.status !== "허용") { box.classList.add("hidden"); setFeedback(false, "⛔ 사용 허용 상태가 아닙니다."); return; }
+
+                activeMember = rec;
+                document.getElementById("codeInput").value = rec.code;
+                document.getElementById("authFeedback").classList.add("hidden");
+                document.getElementById("dirWelcomeText").textContent = rec.dojang + (rec.master ? " (" + rec.master + " 관장님)" : "") + " 인증 완료";
+                box.classList.remove("hidden");
+                saveDirForm();
+                toast("✅ " + rec.dojang + " 정회원 인증 완료!");
+            }
+
+            document.getElementById("authBtn").addEventListener("click", verifyDirector);
+            document.getElementById("codeInput").addEventListener("keydown", function (e) { if (e.key === "Enter") verifyDirector(); });
+            document.getElementById("dirBandInput").addEventListener("input", saveDirForm);
+
+            var vChips = document.querySelectorAll("#dirVoiceChips .v-chip");
+            for (var vi = 0; vi < vChips.length; vi++) {
+                vChips[vi].classList.toggle("on", vChips[vi].getAttribute("data-v") === pickedVoice);
+                vChips[vi].addEventListener("click", function () {
+                    pickedVoice = this.getAttribute("data-v");
+                    for (var k = 0; k < vChips.length; k++) vChips[k].classList.toggle("on", vChips[k] === this);
+                    saveDirForm();
+                });
+            }
+
+            function copySafe(txt) {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(txt).then(function () {
+                        toast("📋 카톡 안내문과 전용 링크가 복사되었습니다!");
+                    }).catch(function () { legacyCopy(txt); });
+                } else { legacyCopy(txt); }
+            }
+            function legacyCopy(txt) {
+                var ta = document.createElement("textarea");
+                ta.value = txt; ta.style.position = "fixed"; ta.style.top = "-9999px";
+                document.body.appendChild(ta); ta.focus(); ta.select();
+                try { document.execCommand("copy"); } catch (e) {}
+                document.body.removeChild(ta);
+                toast("📋 카톡 안내문과 전용 링크가 복사되었습니다!");
+            }
+
+            document.getElementById("copyParentLinkBtn").addEventListener("click", function () {
+                if (activeMember) copySafe(buildShareText());
+            });
+
+            document.getElementById("shareKakaoNowBtn").addEventListener("click", function () {
+                if (!activeMember) return;
+                var url = buildParentUrl();
+                var txt = "✉️ 어느 새벽, 우리 아이들을 생각하며 적은 영상편지가 도착했습니다.\n소리를 켜고 [" + activeMember.dojang + "]에서 띄운 편지 봉투를 열어보세요 👇";
+                if (navigator.share) {
+                    navigator.share({ title: "어느 새벽, 부모님께 도착한 영상편지", text: txt, url: url }).catch(function () { copySafe(buildShareText()); });
+                } else {
+                    copySafe(buildShareText());
+                }
+            });
+
+            document.getElementById("previewParentBtn").addEventListener("click", function () {
+                if (!activeMember) return;
+                A.code = activeMember.code;
+                A.dojang = activeMember.dojang;
+                A.voice = pickedVoice;
+                A.bandUrl = A.sanitizeUrl(document.getElementById("dirBandInput").value);
+                A.isPreviewFromDirector = true;
+                A.mode = "parent";
+                route();
+            });
+
+            // 8. CINEMATIC FLOATING GOLDEN BOKEH & EMBERS CANVAS
+            var cv = document.getElementById("dawnCanvas"), cx = cv.getContext("2d"), pts = [];
+            function rsz() { cv.width = window.innerWidth; cv.height = window.innerHeight; }
+            rsz(); window.addEventListener("resize", rsz);
+            for (var pi = 0; pi < 46; pi++) {
+                var isBokeh = pi % 5 === 0;
+                pts.push({
+                    x: Math.random() * cv.width,
+                    y: Math.random() * cv.height,
+                    r: isBokeh ? (Math.random() * 14 + 8) : (Math.random() * 2.1 + 0.6),
+                    vy: -(Math.random() * 0.24 + 0.06),
+                    ph: Math.random() * 6.28,
+                    bokeh: isBokeh
+                });
+            }
+            (function anim() {
+                cx.clearRect(0, 0, cv.width, cv.height);
+                for (var i = 0; i < pts.length; i++) {
+                    var pt = pts[i]; pt.ph += 0.015; pt.y += pt.vy; pt.x += Math.sin(pt.ph) * 0.16;
+                    if (pt.y < -20) { pt.y = cv.height + 20; pt.x = Math.random() * cv.width; }
+                    cx.beginPath(); cx.arc(pt.x, pt.y, pt.r, 0, 6.28);
+                    var a = pt.bokeh ? (0.04 + (Math.sin(pt.ph) + 1) * 0.045) : (0.16 + (Math.sin(pt.ph) + 1) * 0.2);
+                    cx.fillStyle = "rgba(248,218,158," + a.toFixed(3) + ")";
+                    cx.fill();
+                }
+                requestAnimationFrame(anim);
+            })();
+
+            route();
+            loadSheet();
+            document.documentElement.classList.remove("bh-booting");
+        })();
+    </script>
+
+    <!-- CORE-LOCK: PERMANENT SMALL OFFICIAL BYEOLHA SEAL (CLOSED SHADOW DOM) -->
+    <script>
+        (function () {
+            "use strict";
+            if (window.__BH_SEAL_LOCK_V6__) return;
+            Object.defineProperty(window, "__BH_SEAL_LOCK_V6__", { value: true, writable: false, configurable: false });
+            var H = 18, SVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 392 104\" width=\"100%\" height=\"100%\" preserveAspectRatio=\"xMidYMid meet\" role=\"img\" aria-label=\"BYEOLHA\"><rect x=\"6\" y=\"6\" width=\"380\" height=\"92\" rx=\"46\" ry=\"46\" fill=\"#FFFFFF\" stroke=\"#1B5574\" stroke-width=\"11\"/><circle cx=\"54\" cy=\"52\" r=\"15.5\" fill=\"#1B5574\"/><g fill=\"#1B5574\" fill-rule=\"evenodd\"><path d=\"M86 28 H110 C118.5 28 123 32.2 123 39.5 C123 44.8 120.2 48.5 115.5 50.2 C121.2 51.8 124.5 56 124.5 62.5 C124.5 71 119.2 76 110 76 H86 Z M101 38.5 V46 H106.5 C108.8 46 110.2 44.6 110.2 42.2 C110.2 39.8 108.8 38.5 106.5 38.5 Z M101 56.5 V65.5 H107.2 C109.8 65.5 111.3 64 111.3 61 C111.3 58 109.8 56.5 107.2 56.5 Z\"/><path d=\"M126 28 H142.2 L146.2 43.2 L150.2 28 H166.4 L153.8 56.5 V76 H138.6 V56.5 Z\"/><path d=\"M169 28 H201 V39.5 H184 V46.2 H198.5 V57.2 H184 V64.5 H201.5 V76 H169 Z\"/><path d=\"M224.5 27 C237.5 27 244.5 35 244.5 52 C244.5 69 237.5 77 224.5 77 C211.5 77 204.5 69 204.5 52 C204.5 35 211.5 27 224.5 27 Z M224.5 39 C221.2 39 219.8 42.2 219.8 52 C219.8 61.8 221.2 65 224.5 65 C227.8 65 229.2 61.8 229.2 52 C229.2 42.2 227.8 39 224.5 39 Z\"/><path d=\"M249 28 H264.5 V64 H279.5 V76 H249 Z\"/><path d=\"M283 28 H298.2 V45.8 H305.8 V28 H321 V76 H305.8 V57.8 H298.2 V76 H283 Z\"/><path d=\"M335.5 28 H353 L364 76 H348.8 L347.2 67.2 H341.2 L339.6 76 H324.5 Z M344.2 41.5 L342.1 56.5 H346.3 Z\"/></g></svg>", host = null;
+            var css = "position:fixed !important;bottom:max(7px,env(safe-area-inset-bottom,6px)) !important;left:50% !important;transform:translateX(-50%) !important;z-index:2147483640 !important;display:block !important;visibility:visible !important;opacity:0.92 !important;pointer-events:none !important;user-select:none !important;height:" + H + "px !important;line-height:0 !important;filter:drop-shadow(0 2px 6px rgba(0,0,0,0.45)) !important;";
+            function mount() {
+                var root = document.body || document.documentElement;
+                if (!root) return;
+                if (!host) {
+                    host = document.createElement("byeolha-official-seal");
+                    host.setAttribute("aria-hidden", "true");
+                    var sh = host.attachShadow({ mode: "closed" });
+                    var st = document.createElement("style");
+                    st.textContent = ":host{all:initial;display:block !important;pointer-events:none !important;} div{display:inline-flex;height:" + H + "px;} svg{height:" + H + "px;width:auto;display:block;}";
+                    var d = document.createElement("div"); d.innerHTML = SVG;
+                    sh.appendChild(st); sh.appendChild(d);
+                }
+                if (host.getAttribute("style") !== css) host.setAttribute("style", css);
+                if (!host.isConnected) root.appendChild(host);
+            }
+            if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount, { once: true });
+            else mount();
+            if (typeof MutationObserver !== "undefined" && document.documentElement) {
+                new MutationObserver(mount).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "class", "hidden"] });
+            }
+            setInterval(mount, 1400);
+        })();
+    </script>
+</body>
+</html>
